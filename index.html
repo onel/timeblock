@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Day Calendar</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="date-display">
+                <div class="day-number" id="dayNumber"></div>
+                <div class="day-info">
+                    <div class="day-name" id="dayName"></div>
+                    <div class="full-date" id="fullDate"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="calendar-container">
+            <div class="time-column" id="timeColumn"></div>
+            <div class="events-column" id="eventsColumn"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="eventModal">
+        <div class="modal-content">
+            <div class="modal-header" id="modalHeader">Create Event</div>
+            <form id="eventForm">
+                <div class="form-group">
+                    <input type="text" id="eventTitle" placeholder="Add title" required>
+                    <input type="time" id="startTime" style="display: none;" required>
+                    <input type="time" id="endTime" style="display: none;" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-delete" id="deleteBtn" style="display: none;">Delete</button>
+                    <button type="button" class="btn btn-cancel" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
