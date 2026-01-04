@@ -63,6 +63,8 @@ const DRAGGING_EVENT_CLASS = 'dragging-event';
 const RESIZING_EVENT_CLASS = 'resizing-event';
 const EVENT_MIN_HEIGHT_FOR_TIME = 30; // Minimum height in pixels to show time in event
 const DATE_PADDING_DIGITS = 2; // Number of digits for date padding (e.g., '01', '02')
+const OVERLAP_OFFSET_PX = 10; // Left offset in pixels for overlapping events
+const EVENT_BASE_LEFT_PX = 4; // Base left position for events in pixels
 
 // CSS Class Names
 const EVENT_BLOCK_CLASS = 'event-block';
@@ -116,6 +118,16 @@ const INVALID_TIME_ALERT = 'End time must be after start time!';
 function pixelsToSlot(pixels) {
     // Each slot is 30 minutes = 45 pixels (since 1 hour = 90px and we have 2 slots per hour)
     return Math.floor(pixels / PIXELS_PER_SLOT);
+}
+
+// Check if two events overlap
+function eventsOverlap(event1, event2) {
+    const start1 = timeToSlot(event1.startTime);
+    const end1 = timeToSlot(event1.endTime);
+    const start2 = timeToSlot(event2.startTime);
+    const end2 = timeToSlot(event2.endTime);
+
+    return start1 < end2 && start2 < end1;
 }
 
 function slotToPixels(slot) {
@@ -428,7 +440,11 @@ document.addEventListener('DOMContentLoaded', function() {
         const startTime = document.getElementById(START_TIME_INPUT_ID).value;
         const endTime = document.getElementById(END_TIME_INPUT_ID).value;
 
-        if (startTime >= endTime) {
+        // Convert times to slots for proper comparison (handles midnight wrap-around)
+        const startSlot = timeToSlot(startTime);
+        const endSlot = timeToSlot(endTime);
+
+        if (startSlot >= endSlot) {
             alert(INVALID_TIME_ALERT);
             return;
         }
@@ -653,7 +669,21 @@ function renderEvents() {
 
     const eventGrid = document.querySelector(`.${EVENT_GRID_CLASS}`);
 
-    timeBlocks.forEach(block => {
+    // Sort blocks by start time to determine overlap order
+    const sortedBlocks = [...timeBlocks].sort((a, b) => {
+        return timeToSlot(a.startTime) - timeToSlot(b.startTime);
+    });
+
+    sortedBlocks.forEach((block, index) => {
+        // Check if this event overlaps with any earlier events
+        let overlapCount = 0;
+        for (let i = 0; i < index; i++) {
+            if (eventsOverlap(sortedBlocks[i], block)) {
+                overlapCount++;
+            }
+        }
+
+        const leftOffset = overlapCount * OVERLAP_OFFSET_PX;
         const [startHour, startMin] = block.startTime.split(':').map(Number);
         const [endHour, endMin] = block.endTime.split(':').map(Number);
 
@@ -680,6 +710,7 @@ function renderEvents() {
         eventBlock.className = EVENT_BLOCK_CLASS;
         eventBlock.style.top = `${topPosition}px`;
         eventBlock.style.height = `${height}px`;
+        eventBlock.style.left = `${EVENT_BASE_LEFT_PX + leftOffset}px`; // Base left + offset for overlaps
 
         // Apply event color
         if (block.color) {
